@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-devsecops-demo
+  labels:
+    app: ai-devsecops-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-devsecops-demo
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: ai-devsecops-demo
+    spec:
+      # Run as non-root (matches Dockerfile USER)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+
+      containers:
+        - name: ai-devsecops-demo
+          # Replaced by Jenkins: sed -i 's|IMAGE_PLACEHOLDER|...|g'
+          image: IMAGE_PLACEHOLDER
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+
+          # Resource limits (good practice for Kubernetes scheduling)
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Liveness probe — restart pod if app is hung
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+
+          # Readiness probe — only send traffic when app is ready
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
