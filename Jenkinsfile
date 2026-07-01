@@ -6,7 +6,7 @@ pipeline {
         IMAGE_TAG    = "${env.BUILD_NUMBER}"
         SONAR_TOKEN  = credentials('sonar-token')        // Jenkins credential ID
         DOCKER_CREDS = credentials('docker-hub-creds')   // Jenkins credential ID
-        DOCKER_REPO  = "your-dockerhub-username/${IMAGE_NAME}"
+        DOCKER_REPO  = "iamohsin0033/${IMAGE_NAME}"
     }
 
     tools {
